@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>校园墙</title>
+  <meta name="description" content="校园墙：纠纷、失物招领、拼车、约玩、代跑、兼职。AI 帮你把信息理清楚。">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+
+  <!-- 字体走 CDN；失败时自动退回系统无衬线（CSS 已写完整兜底栈） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-thumbs-up" viewBox="0 0 24 24"><path d="M7 22V11M7 11l4.2-8.1a1.8 1.8 0 0 1 3.3 1V11h5.2a2 2 0 0 1 2 2.4l-1.4 7A2 2 0 0 1 18.4 22H7M7 11H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-thumbs-down" viewBox="0 0 24 24"><path d="M17 2v11M17 13l-4.2 8.1a1.8 1.8 0 0 1-3.3-1V13H4.3a2 2 0 0 1-2-2.4l1.4-7A2 2 0 0 1 5.6 2H17M17 13h3a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1h-3"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4.2-1L3 20.5l1.7-4.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14M5 7 2 14a3 3 0 0 0 6 0L5 7ZM19 7l-3 7a3 3 0 0 0 6 0l-3-7Z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a1.5 1.5 0 0 0-3 0v4M15 10V4a1.5 1.5 0 0 0-3 0v6M12 10V5a1.5 1.5 0 0 0-3 0v9M9 13v-2a1.5 1.5 0 0 0-3 0v5a6 6 0 0 0 6 6h1a6 6 0 0 0 6-6v-4a1.5 1.5 0 0 0-3 0"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5v5ZM5 17v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2M16 17v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2M7.5 14.5h.01M16.5 14.5h.01"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+    <symbol id="i-run" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="2"/><path d="M7 21l2.5-6L7 12V8l4-1.5 3 3 3 1M9.5 15 13 17l1 4M4 12l3-3"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></symbol>
+    <symbol id="i-user-check" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 11l2 2 4-4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2.5 4L17 12H4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6l2-8Z"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m3 16 5-4 4 3 3-2 6 5"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21h-4v-.09A1.7 1.7 0 0 0 8.96 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.04H3v-4h.09A1.7 1.7 0 0 0 4.7 8.96a1.7 1.7 0 0 0-.34-1.87l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9.06 4.6 1.7 1.7 0 0 0 10.1 3.04V3h4v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06 2.83 2.83-.06.06a1.7 1.7 0 0 0-.34 1.87 1.7 1.7 0 0 0 1.56 1.04H21v4h-.09A1.7 1.7 0 0 0 19.4 15Z"/></symbol>
+    <symbol id="i-wechat" viewBox="0 0 24 24"><path d="M9.2 3C5.2 3 2 5.7 2 9c0 1.9 1 3.6 2.7 4.7L4 16l2.6-1.3c.8.2 1.7.3 2.6.3h.5M22 15.2c0-2.7-2.6-4.9-5.8-4.9s-5.8 2.2-5.8 4.9 2.6 4.9 5.8 4.9c.7 0 1.4-.1 2-.3L21 20l-.5-2.1c.9-.9 1.5-1.9 1.5-2.7Z"/><path d="M7 8h.01M11.5 8h.01M15.2 14h.01M18.5 14h.01"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <!-- ============================== 顶栏（固定） ============================== -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__mark" aria-hidden="true"></span>
+      <h1 class="topbar__title">校园墙</h1>
+      <span class="topbar__meta" id="mastheadMeta">—</span>
+    </div>
+    <form class="search" id="searchForm" role="search">
+      <div class="search__field">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input id="searchInput" type="search" placeholder="搜关键词：物品、地点、岗位…" aria-label="搜索关键词">
+      </div>
+      <button class="btn btn--primary search__btn" id="searchBtn" type="submit">
+        <span>搜索</span>
+      </button>
+      <button class="btn btn--ghost search__clear" id="searchClear" type="button" hidden>
+        <span>清空</span>
+      </button>
+    </form>
+    <div class="topbar__account">
+      <button class="account-btn" id="accountBtn" type="button" aria-haspopup="dialog">
+        <span class="account-btn__avatar" id="accountAvatar">
+          <svg class="icon"><use href="#i-user"/></svg>
+        </span>
+        <span class="account-btn__label" id="accountLabel">登录 / 注册</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================== 列表视图 ============================== -->
+  <main id="viewList">
+
+    <nav class="boards" id="boards" aria-label="板块"></nav>
+
+    <div class="kinds" id="kinds" aria-label="帖子类型" hidden></div>
+
+    <section class="composer" aria-labelledby="composerLabel">
+      <label class="composer__label" id="composerLabel" for="postInput">我要投稿</label>
+      <div class="composer__board">
+        <span class="composer__board-label" id="boardPickerLabel">投到</span>
+        <button type="button" class="board-picker__trigger" id="boardPickerTrigger"
+                aria-haspopup="dialog" aria-expanded="false" aria-controls="boardPicker">
+          <span class="board-picker__icon"><svg class="icon"><use href="#i-scale"/></svg></span>
+          <span class="board-picker__text">
+            <strong id="boardPickerName">纠纷庭</strong>
+            <small id="boardPickerDesc">选板块与类型</small>
+          </span>
+          <svg class="icon board-picker__chevron"><use href="#i-chevron-down"/></svg>
+        </button>
+        <select id="boardSelect" hidden aria-hidden="true"></select>
+      </div>
+
+      <div class="board-picker" id="boardPicker" role="dialog" aria-modal="false"
+           aria-labelledby="boardPickerLabel" hidden>
+        <div class="board-picker__head">
+          <div>
+            <strong>选择投稿板块</strong>
+            <span>先选板块，再选具体类型</span>
+          </div>
+          <button type="button" class="board-picker__close" id="boardPickerClose"
+                  aria-label="关闭板块选择">
+            <svg class="icon"><use href="#i-x"/></svg>
+          </button>
+        </div>
+        <div class="board-picker__grid" id="boardPickerGrid"></div>
+        <p class="board-picker__foot">选好后填写正文即可；发布前还可以随时更改。</p>
+      </div>
+      <div class="board-picker__backdrop" id="boardPickerBackdrop" hidden></div>
+
+      <div class="composer__kinds" id="composerKinds" hidden></div>
+      <p class="composer__hint" id="composerHint">请写清时间、地点、发生了什么。</p>
+      <textarea id="postInput" maxlength="1200" placeholder=""></textarea>
+      <div class="composer__contact" id="contactBox" hidden>
+        <label for="contactInput">联系方式</label>
+        <input id="contactInput" type="text" maxlength="40" placeholder="微信号或 QQ，选填">
+        <small>不会直接公开。别人要查看得先申请并写备注，你同意后才能看到。</small>
+      </div>
+      <div class="composer__attach">
+        <div class="attach-bar">
+          <button class="btn btn--ghost btn--sm attach-btn" id="postPickImage" type="button">
+            <svg class="icon"><use href="#i-image"/></svg><span>添加图片</span>
+          </button>
+          <button class="btn btn--ghost btn--sm attach-btn" id="postPickFile" type="button">
+            <svg class="icon"><use href="#i-paperclip"/></svg><span>添加附件</span>
+          </button>
+          <span class="attach-hint" id="postAttachHint">最多 4 个，单个不超过 5 MB</span>
+          <input id="postImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+          <input id="postFileInput" type="file" accept=".pdf,.txt,.md,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip" multiple hidden>
+        </div>
+        <div class="attach-list" id="postFiles"></div>
+      </div>
+      <div class="composer__foot">
+        <span class="counter" id="postCounter">0 / 1200</span>
+        <button class="btn btn--primary" id="postSubmit" type="button">
+          <svg class="icon"><use href="#i-send"/></svg>
+          <span>匿名发布</span>
+        </button>
+      </div>
+      <div class="notice" id="postNotice" hidden></div>
+    </section>
+
+    <div class="board-intro" id="boardIntro" hidden>
+      <svg class="icon"><use href="#i-info"/></svg>
+      <p id="boardIntroText"></p>
+    </div>
+
+    <div class="section-head">
+      <h2 id="feedTitle">全部投稿</h2>
+      <span class="section-head__note" id="feedCount">—</span>
+    </div>
+
+    <div class="feed" id="feed">
+      <div class="loading">
+        <div class="spinner"></div>
+        正在读取投稿…
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================== 详情视图 ============================== -->
+  <main id="viewDetail" hidden>
+    <div class="dossier__back">
+      <button class="btn btn--ghost btn--sm" id="backBtn" type="button">
+        <svg class="icon"><use href="#i-arrow-left"/></svg>
+        <span>返回列表</span>
+      </button>
+    </div>
+    <div class="dossier" id="dossier">
+      <div class="loading"><div class="spinner"></div>正在读取…</div>
+    </div>
+  </main>
+
+  <!-- ============================== 用户中心视图 ============================== -->
+  <main id="viewMe" hidden>
+    <div class="dossier__back">
+      <button class="btn btn--ghost btn--sm" id="meBackBtn" type="button">
+        <svg class="icon"><use href="#i-arrow-left"/></svg>
+        <span>返回列表</span>
+      </button>
+    </div>
+    <div id="mePanel">
+      <div class="loading"><div class="spinner"></div>正在读取用户中心…</div>
+    </div>
+  </main>
+
+  <!-- ============================== 管理后台视图 ============================== -->
+  <main id="viewAdmin" hidden>
+    <div class="dossier__back">
+      <button class="btn btn--ghost btn--sm" id="adminBackBtn" type="button">
+        <svg class="icon"><use href="#i-arrow-left"/></svg>
+        <span>返回列表</span>
+      </button>
+    </div>
+    <div class="admin-shell">
+      <nav class="admin-nav" id="adminNav" hidden aria-label="后台导航"></nav>
+      <div id="adminPanel">
+        <div class="loading"><div class="spinner"></div>正在读取后台…</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================== 页脚 ============================== -->
+  <footer class="colophon">
+    <p><strong>说明：</strong>AI 生成的分析、匹配与风险提示仅基于当前可见的文字信息，不构成事实认定，也不替代与当事人沟通或向辅导员、宿管反映。</p>
+    <p>所有投稿与评论均匿名展示。请勿在正文发布姓名、学号、宿舍号等可识别信息。</p>
+    <div class="colophon__links">
+      <a href="/api/docs" target="_blank" rel="noopener">接口文档</a>
+      <a href="/api/health" target="_blank" rel="noopener">系统状态</a>
+      <a href="#/admin">管理后台</a>
+      <a class="colophon__beian" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备XXXXXXXX号</a>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ============================== 登录 / 注册弹窗 ============================== -->
+<div class="auth-overlay" id="authOverlay" hidden>
+  <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-modal__head">
+      <div>
+        <strong id="authTitle">登录校园墙</strong>
+        <span>登录后可以管理自己的投稿，后台也支持账号登录</span>
+      </div>
+      <button class="board-picker__close" id="authClose" type="button" aria-label="关闭">
+        <svg class="icon"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="auth-tabs" id="authTabs" role="tablist">
+      <button type="button" data-auth-tab="login" class="is-active">登录</button>
+      <button type="button" data-auth-tab="register">注册</button>
+      <button type="button" data-auth-tab="admin">管理员</button>
+    </div>
+    <form class="auth-form" id="authForm">
+      <label class="auth-field" id="authNickWrap" hidden>
+        <span>昵称</span>
+        <input id="authNickname" type="text" maxlength="32" placeholder="例如：同学甲" autocomplete="nickname">
+      </label>
+      <label class="auth-field">
+        <span id="authUserLabel">用户名</span>
+        <input id="authUsername" type="text" maxlength="24" placeholder="3~24 位字母、数字或下划线" autocomplete="username">
+      </label>
+      <label class="auth-field" id="authPassWrap">
+        <span>密码</span>
+        <input id="authPassword" type="password" maxlength="64" placeholder="至少 6 位" autocomplete="current-password">
+      </label>
+      <label class="auth-field" id="authAdminTokenWrap" hidden>
+        <span>管理员口令</span>
+        <input id="authAdminToken" type="password" placeholder="服务端 ADMIN_TOKEN" autocomplete="current-password">
+      </label>
+      <div class="notice notice--error" id="authNotice" hidden></div>
+      <button class="btn btn--primary auth-submit" id="authSubmit" type="submit">
+        <span id="authSubmitLabel">登录</span>
+      </button>
+    </form>
+    <div class="auth-divider"><span>或</span></div>
+    <button class="btn btn--ghost auth-wechat" id="wechatLoginBtn" type="button">
+      <svg class="icon"><use href="#i-wechat"/></svg>
+      <span>微信登录</span>
+    </button>
+    <p class="auth-hint" id="wechatHint">微信登录未配置，可先使用本地账号。</p>
+    <p class="auth-foot">账号只用于确认投稿归属与后台权限；前台展示仍保持匿名。</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

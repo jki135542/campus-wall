@@ -1,0 +1,149 @@
+<view class="page home">
+  <!-- 顶部一行：品牌 + 搜索框 + 账号入口 -->
+  <view class="home-top">
+    <view class="brand">
+      <view class="brand-mark">›</view>
+      <text class="brand-name">校园墙</text>
+    </view>
+    <view class="search-inline">
+      <view class="search-box">
+        <view class="search-icon"></view>
+        <input
+          class="search-input"
+          placeholder="搜物品、地点"
+          placeholder-class="placeholder"
+          value="{{keywordInput}}"
+          confirm-type="search"
+          bindinput="onKeywordInput"
+          bindconfirm="doSearch"
+        />
+      </view>
+      <view class="search-btn" bindtap="doSearch">搜索</view>
+    </view>
+    <view class="account-btn" bindtap="goMe">
+      <view class="avatar-head"></view>
+      <view class="avatar-body"></view>
+    </view>
+  </view>
+
+  <view wx:if="{{keyword}}" class="kw-row">
+    <text>当前搜索「{{keyword}}」</text>
+    <text class="kw-clear" bindtap="clearKeyword">清空</text>
+  </view>
+
+  <!-- 板块筛选 -->
+  <scroll-view class="board-scroll" scroll-x>
+    <view class="board-chips">
+      <view
+        class="board-chip {{activeBoard === '' ? 'is-on' : ''}}"
+        data-key=""
+        bindtap="selectBoard"
+      >
+        <text class="chip-badge">全</text>
+        <text class="chip-name">全部</text>
+        <text class="chip-count">{{totalCount}}</text>
+      </view>
+      <view
+        wx:for="{{boards}}"
+        wx:key="key"
+        class="board-chip {{activeBoard === item.key ? 'is-on' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="selectBoard"
+      >
+        <text class="chip-badge">{{item.shortChar}}</text>
+        <text class="chip-name">{{item.name}}</text>
+        <text class="chip-count">{{item.count}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 类型筛选 -->
+  <view wx:if="{{kinds.length > 0}}" class="kind-row">
+    <view
+      class="kind-chip {{activeKind === '' ? 'is-on' : ''}}"
+      data-key=""
+      bindtap="selectKind"
+    >全部类型</view>
+    <view
+      wx:for="{{kinds}}"
+      wx:key="key"
+      class="kind-chip {{item.colorClass}} {{activeKind === item.key ? 'is-on' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="selectKind"
+    >{{item.label}}</view>
+  </view>
+
+  <!-- 我要投稿（对齐网页版投稿卡片入口） -->
+  <view class="card composer-card">
+    <view class="composer-title">我要投稿</view>
+    <view class="composer-label">投到</view>
+    <view class="picker-trigger" data-board="{{composerBoard.key}}" bindtap="goCompose">
+      <view class="picker-icon">{{composerBoard.shortChar}}</view>
+      <view class="picker-text">
+        <view class="picker-name">{{composerBoard.name}}</view>
+        <view class="picker-sub">选板块与类型</view>
+      </view>
+      <view class="chevron"></view>
+    </view>
+    <view wx:if="{{composerBoard.hint}}" class="composer-hint">{{composerBoard.hint}}</view>
+    <view class="composer-foot">
+      <view class="btn btn-primary btn-sm composer-btn" bindtap="goCompose">匿名发帖</view>
+    </view>
+  </view>
+
+  <!-- 列表标题 -->
+  <view class="list-head">
+    <text class="list-title">{{keyword ? '搜索结果' : listTitle}}</text>
+    <text class="list-count">{{total}} 条</text>
+  </view>
+
+  <!-- 列表 -->
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+
+  <view wx:elif="{{error}}" class="empty">
+    <view class="error-main">{{error}}</view>
+    <view wx:if="{{errorRaw}}" class="error-raw">{{errorRaw}}</view>
+    <view class="row error-actions">
+      <view class="btn btn-ghost btn-sm" bindtap="retry">重试</view>
+      <view class="btn btn-ghost btn-sm ml10" bindtap="copyDiagnostics">复制诊断信息</view>
+    </view>
+  </view>
+
+  <view wx:elif="{{posts.length === 0}}" class="empty">
+    没有找到相关投稿，换个关键词或板块试试
+  </view>
+
+  <view wx:else>
+    <view
+      wx:for="{{posts}}"
+      wx:key="id"
+      class="card post-card {{item.barClass}} {{item.statusClosed ? 'is-closed' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="post-top">
+        <view class="post-tags">
+          <text class="badge {{item.kindClass}}">{{item.kindLabel}}</text>
+          <text wx:if="{{item.statusClosed}}" class="tag-soft post-status">已完结</text>
+          <text wx:if="{{item.matchCount > 0}}" class="match-pill">配对 {{item.matchCount}}</text>
+        </view>
+        <text class="post-time">{{item.timeText}}</text>
+      </view>
+
+      <view wx:if="{{item.title}}" class="post-title">{{item.title}}</view>
+      <view class="post-content">{{item.content}}</view>
+
+      <view wx:if="{{item.riskText}}" class="risk-line {{item.riskClass}}">AI 提示：{{item.riskText}}</view>
+
+      <view wx:if="{{item.commentCount > 0 || item.imageCount > 0 || item.fileCount > 0 || item.hasContact}}" class="post-foot">
+        <text wx:if="{{item.commentCount > 0}}" class="foot-item">评论 {{item.commentCount}}</text>
+        <text wx:if="{{item.imageCount > 0}}" class="foot-item">图片 {{item.imageCount}}</text>
+        <text wx:if="{{item.fileCount > 0}}" class="foot-item">附件 {{item.fileCount}}</text>
+        <text wx:if="{{item.hasContact}}" class="foot-contact">有联系方式</text>
+      </view>
+    </view>
+
+    <view wx:if="{{hasMore}}" class="load-tip" bindtap="showMore">上拉或点击加载更多</view>
+    <view wx:else class="load-tip">已显示全部 {{total}} 条</view>
+  </view>
+</view>

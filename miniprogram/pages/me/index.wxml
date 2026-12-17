@@ -1,0 +1,97 @@
+<view class="page me">
+  <!-- 未登录 -->
+  <block wx:if="{{!hasToken}}">
+    <view class="card login-card">
+      <view class="login-avatar">登</view>
+      <view class="login-title">登录后可管理自己的投稿</view>
+      <view class="login-desc">
+        使用微信一键登录（wx.login），登录后会自动认领当前设备之前匿名发布的投稿、评论和联系方式申请，换手机也能用同一账号管理。
+      </view>
+      <button
+        class="btn btn-primary btn-block"
+        loading="{{loggingIn}}"
+        disabled="{{loggingIn}}"
+        bindtap="login"
+      >{{loggingIn ? '登录中…' : '微信一键登录'}}</button>
+      <view class="muted login-tip">不登录也可以匿名浏览和发帖</view>
+    </view>
+
+    <view class="card">
+      <view class="btn btn-ghost btn-block" bindtap="goCompose">去发帖</view>
+      <view class="btn btn-ghost btn-block mt16" bindtap="goHome">回到首页</view>
+    </view>
+  </block>
+
+  <!-- 已登录 -->
+  <block wx:else>
+    <view wx:if="{{loading}}" class="empty">加载中…</view>
+
+    <view wx:elif="{{error}}" class="empty">
+      <view class="error-main">{{error}}</view>
+      <view wx:if="{{errorRaw}}" class="error-raw">{{errorRaw}}</view>
+      <view class="row error-actions">
+        <view class="btn btn-ghost btn-sm" bindtap="retry">重试</view>
+        <view class="btn btn-ghost btn-sm ml10" bindtap="copyDiagnostics">复制诊断信息</view>
+      </view>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{user}}" class="card profile-card">
+        <view class="profile-top">
+          <view class="avatar">{{avatarChar}}</view>
+          <view class="profile-info">
+            <view class="profile-name">
+              <text>{{user.nickname}}</text>
+              <text wx:if="{{user.role === 'admin'}}" class="tag-soft admin-tag">管理员</text>
+            </view>
+            <view class="muted">{{user.username}}</view>
+          </view>
+        </view>
+        <view class="stats-row">
+          <view class="stat">
+            <view class="stat-num">{{counts.posts}}</view>
+            <view class="muted">投稿</view>
+          </view>
+          <view class="stat">
+            <view class="stat-num">{{counts.comments}}</view>
+            <view class="muted">评论</view>
+          </view>
+        </view>
+        <view class="actions-row">
+          <view class="btn btn-sm btn-ghost" bindtap="goCompose">发帖</view>
+          <view class="btn btn-sm btn-danger" bindtap="logout">退出登录</view>
+          <view class="btn btn-sm btn-ghost" bindtap="goHome">回首页</view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="row-between">
+          <view class="section-title">我的投稿（{{posts.length}}）</view>
+          <view class="muted">管理后台请用网页版</view>
+        </view>
+
+        <view wx:if="{{posts.length === 0}}" class="empty-inline">
+          <view class="muted">还没有投稿，去发一条吧</view>
+          <view class="btn btn-sm btn-primary mt16" bindtap="goCompose">去发帖</view>
+        </view>
+
+        <view
+          wx:for="{{posts}}"
+          wx:key="id"
+          class="my-post {{item.closed ? 'is-closed' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="goPost"
+        >
+          <view class="row-between my-post-head">
+            <view class="row">
+              <text class="badge {{item.kindClass}}">{{item.kindLabel}}</text>
+              <text wx:if="{{item.closed}}" class="tag-soft tag-closed ml10">已完结</text>
+            </view>
+            <text class="muted">{{item.timeText}}</text>
+          </view>
+          <view class="my-post-content">{{item.content}}</view>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>

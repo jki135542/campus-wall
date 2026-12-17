@@ -1,0 +1,459 @@
+<view class="page detail">
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+
+  <view wx:elif="{{error}}" class="empty">
+    <view class="error-main">{{error}}</view>
+    <view wx:if="{{errorRaw}}" class="error-raw">{{errorRaw}}</view>
+    <view class="row error-actions">
+      <view class="btn btn-ghost btn-sm" bindtap="retry">重试</view>
+      <view class="btn btn-ghost btn-sm ml10" bindtap="copyDiagnostics">复制诊断信息</view>
+    </view>
+  </view>
+
+  <block wx:else>
+    <!-- 返回列表 -->
+    <view class="detail-nav">
+      <view class="back-btn" bindtap="goBack">← 返回列表</view>
+    </view>
+
+    <!-- 帖子正文 -->
+    <view class="card post-card {{post.statusClosed ? 'is-closed' : ''}}">
+      <view class="post-meta">
+        <view class="row wrap">
+          <text class="badge {{post.kindClass}}">{{post.kind_label}}</text>
+          <text wx:if="{{post.statusClosed}}" class="tag-soft tag-closed meta-gap">已完结</text>
+          <text class="muted meta-time">{{post.timeText}}</text>
+        </view>
+      </view>
+      <view wx:if="{{post.title}}" class="post-title">{{post.title}}</view>
+      <view class="post-content">{{post.content}}</view>
+
+      <!-- 风险提示 -->
+      <view wx:if="{{riskFlags.length > 0}}" class="risk-box {{riskLevelClass}}">
+        <view class="risk-head">
+          <text class="risk-head-title">AI 风险提示</text>
+          <text class="risk-level-tag">{{riskLevelText || '提示'}}</text>
+        </view>
+        <view wx:for="{{riskFlags}}" wx:key="index" class="risk-flag-item">
+          <view class="risk-flag-title">{{item.title}}</view>
+          <view wx:if="{{item.detail}}" class="risk-flag-line">{{item.detail}}</view>
+          <view wx:if="{{item.advice}}" class="risk-advice">建议：{{item.advice}}</view>
+        </view>
+      </view>
+
+      <!-- 操作 -->
+      <view class="post-actions">
+        <view wx:if="{{post.canToggleClose}}" class="btn btn-sm {{post.statusClosed ? 'btn-ghost' : 'btn-primary'}}" bindtap="toggleClose">
+          {{post.statusClosed ? '取消已完结' : '标记为已完结'}}
+        </view>
+        <view class="btn btn-sm btn-ghost" bindtap="toggleReport">举报</view>
+      </view>
+
+      <!-- 举报表单 -->
+      <view wx:if="{{reportOpen}}" class="report-box">
+        <view class="mini-title">举报原因</view>
+        <view class="wrap">
+          <view
+            wx:for="{{reportReasons}}"
+            wx:key="*this"
+            class="chip {{reportReason === item ? 'chip-on' : ''}}"
+            data-reason="{{item}}"
+            bindtap="selectReportReason"
+          >{{item}}</view>
+        </view>
+        <textarea
+          class="textarea report-textarea"
+          placeholder="补充说明（选填），不要写个人信息"
+          placeholder-class="placeholder"
+          value="{{reportDetail}}"
+          maxlength="200"
+          bindinput="onReportDetailInput"
+        />
+        <view class="actions-row">
+          <view class="btn btn-sm btn-danger" bindtap="submitReport">{{reportSubmitting ? '提交中…' : '提交举报'}}</view>
+          <view class="btn btn-sm btn-ghost" bindtap="toggleReport">取消</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- AI 提取字段 / 附件 -->
+    <view wx:if="{{fields.length > 0 || images.length > 0 || files.length > 0}}" class="card info-card">
+      <block wx:if="{{fields.length > 0}}">
+        <view class="mini-title">AI 提取的信息</view>
+        <view class="field-table">
+          <view wx:for="{{fields}}" wx:key="label" class="field-row">
+            <text class="field-k">{{item.label}}</text>
+            <text class="field-v">{{item.value}}</text>
+          </view>
+        </view>
+      </block>
+
+      <view wx:if="{{images.length > 0}}" class="att-section">
+        <view class="mini-title">图片</view>
+        <view class="att-grid">
+          <view wx:for="{{images}}" wx:key="id" class="att-thumb">
+            <image src="{{item.fullUrl}}" mode="aspectFill" data-src="{{item.fullUrl}}" bindtap="previewImage" />
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{files.length > 0}}" class="att-section">
+        <view class="mini-title">附件</view>
+        <view class="file-list">
+          <view wx:for="{{files}}" wx:key="id" class="att-file file-row" data-index="{{index}}" bindtap="openFile">
+            <text class="att-file-tag">附件</text>
+            <view class="file-info">
+              <view class="att-file-name file-name-wide">{{item.name}}</view>
+              <view class="muted">{{item.sizeText}}</view>
+            </view>
+            <text class="file-dl">下载</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 联系方式 -->
+    <view wx:if="{{post.has_contact}}" class="card contact-card">
+      <view class="row-between">
+        <view class="mini-title">联系方式</view>
+        <text class="muted">已查看 {{contactViews}} 次</text>
+      </view>
+
+      <block wx:if="{{post.contact_state === 'mine'}}">
+        <view class="muted">这是你留下的联系方式，其他人需申请并经你同意后可见。</view>
+        <view wx:if="{{contactRevealed}}" class="contact-value">
+          <text class="contact-text">{{contactValue}}</text>
+          <view class="btn btn-sm btn-ghost" bindtap="copyContact">复制</view>
+        </view>
+        <view wx:else class="btn btn-sm btn-primary contact-btn" bindtap="revealContact">查看我的联系方式</view>
+      </block>
+
+      <block wx:elif="{{post.contact_state === 'locked'}}">
+        <view class="contact-mask">{{post.contact_masked}}</view>
+        <view class="muted">想联系发布人？先写一句申请说明，对方同意后才能看到。</view>
+        <view class="btn btn-sm btn-primary contact-btn" bindtap="openRequestModal">申请查看联系方式</view>
+      </block>
+
+      <block wx:elif="{{post.contact_state === 'pending'}}">
+        <view class="state-pill state-pending">申请中，等待发布人同意</view>
+        <view wx:if="{{post.myRequestNote}}" class="muted">你的备注：{{post.myRequestNote}}</view>
+      </block>
+
+      <block wx:elif="{{post.contact_state === 'rejected'}}">
+        <view class="state-pill state-rejected">申请未通过</view>
+        <view class="muted">可以补充说明后重新申请。</view>
+        <view class="btn btn-sm btn-primary contact-btn" bindtap="openRequestModal">补充说明重新申请</view>
+      </block>
+
+      <block wx:elif="{{post.contact_state === 'approved'}}">
+        <view wx:if="{{contactRevealed}}" class="contact-value">
+          <text class="contact-text">{{contactValue}}</text>
+          <view class="btn btn-sm btn-ghost" bindtap="copyContact">复制</view>
+        </view>
+        <block wx:else>
+          <view class="state-pill state-approved">发布人已同意查看</view>
+          <view class="btn btn-sm btn-primary contact-btn" bindtap="revealContact">查看联系方式</view>
+        </block>
+      </block>
+
+      <!-- 发布人处理申请 -->
+      <view wx:if="{{post.pendingRequests.length > 0}}" class="requests-box">
+        <view class="mini-title">收到的申请（{{post.pendingRequests.length}}）</view>
+        <view wx:for="{{post.pendingRequests}}" wx:key="id" class="req-item">
+          <view class="req-note">{{item.note || '（未填写说明）'}}</view>
+          <view class="row-between">
+            <text class="muted">{{item.timeText}}</text>
+            <view class="row">
+              <view class="btn btn-sm btn-primary" data-id="{{item.id}}" data-action="approve" bindtap="decideRequest">同意</view>
+              <view class="btn btn-sm btn-ghost ml10" data-id="{{item.id}}" data-action="reject" bindtap="decideRequest">拒绝</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 非纠纷庭：配对 -->
+    <view wx:if="{{!isDispute}}" class="card">
+      <view class="row-between">
+        <view class="mini-title">可能配对（{{matches.length}}）</view>
+        <view class="btn btn-sm btn-ghost" bindtap="refreshMatches">{{refreshingMatches ? '匹配中…' : '刷新匹配'}}</view>
+      </view>
+      <view wx:if="{{matches.length === 0}}" class="muted empty-inline">暂时没有合适的配对</view>
+      <view
+        wx:for="{{matches}}"
+        wx:key="targetId"
+        class="match-item"
+        data-id="{{item.targetId}}"
+        bindtap="goMatch"
+      >
+        <view class="row-between">
+          <view class="row">
+            <text class="tag-soft">{{item.kindLabel}}</text>
+            <text class="match-score">匹配 {{item.score}}</text>
+          </view>
+          <text class="muted">{{item.timeText}}</text>
+        </view>
+        <view class="match-title">{{item.title}}</view>
+        <view class="match-content">{{item.content}}</view>
+        <view class="wrap reason-wrap">
+          <text wx:for="{{item.reasons}}" wx:for-item="r" wx:key="*this" class="reason-chip">{{r}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 纠纷庭 -->
+    <block wx:if="{{isDispute}}">
+      <view class="card">
+        <view class="row-between">
+          <view class="mini-title">立场投票</view>
+          <text class="muted">支持 {{votes.support}} · 反对 {{votes.oppose}}</text>
+        </view>
+        <view class="vote-row">
+          <view
+            class="btn btn-sm vote-btn {{votes.mine === 'support' ? 'btn-primary' : 'btn-ghost'}}"
+            data-stance="support"
+            bindtap="vote"
+          >支持 {{votes.support}}</view>
+          <view
+            class="btn btn-sm vote-btn {{votes.mine === 'oppose' ? 'btn-primary' : 'btn-ghost'}}"
+            data-stance="oppose"
+            bindtap="vote"
+          >反对 {{votes.oppose}}</view>
+        </view>
+        <view wx:if="{{clusters.length > 0}}" class="clusters">
+          <view class="mini-title">评论立场分布</view>
+          <view class="wrap">
+            <view wx:for="{{clusters}}" wx:key="index" class="cluster-chip {{item.sideClass}}">
+              {{item.sideLabel}}：{{item.label}} ×{{item.count}}
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="card analysis-card">
+        <view wx:if="{{analyses.length > 0}}" class="version-box">
+          <view class="version-line">
+            <text class="version-label">分析版本</text>
+            <view class="version-row">
+              <view
+                wx:for="{{analyses}}"
+                wx:key="version"
+                class="version-btn {{analysisIndex === index ? 'is-on' : ''}}"
+                data-idx="{{index}}"
+                bindtap="selectVersion"
+              >v{{item.version}}</view>
+            </view>
+          </view>
+          <view class="version-tip">评论区出现补充事实，自动重分析</view>
+        </view>
+
+        <view class="row-between analysis-head">
+          <view class="mini-title analysis-card-title">AI 案情分析卡</view>
+          <view wx:if="{{analyses.length > 0}}" class="btn btn-sm btn-ghost" bindtap="reanalyze">{{reanalyzing ? '分析中…' : '重新分析'}}</view>
+        </view>
+
+        <view wx:if="{{analyses.length === 0}}" class="muted empty-inline">暂无分析结果</view>
+
+        <block wx:elif="{{currentAnalysis}}">
+          <view class="analysis-meta">
+            v{{currentAnalysis.version}} · {{currentAnalysis.triggerLabel}} · {{currentAnalysis.sourceLabel}} · {{currentAnalysis.createdText}}
+          </view>
+
+          <!-- 01 事实梳理 -->
+          <view class="an-section">
+            <view class="an-head an-toggle" data-sec="facts" bindtap="toggleSection">
+              <text class="an-idx">01</text>
+              <view class="an-head-text">
+                <view class="an-title">事实梳理</view>
+                <view class="an-sub">剥离情绪后剩下什么</view>
+              </view>
+              <view class="an-chevron {{openSections.facts ? 'is-open' : ''}}"></view>
+            </view>
+            <block wx:if="{{openSections.facts}}">
+              <view wx:if="{{currentAnalysis.summaryText}}" class="fact-summary">{{currentAnalysis.summaryText}}</view>
+              <view wx:if="{{currentAnalysis.factsRows.length === 0}}" class="muted">未提取到结构化事实</view>
+              <view class="field-table">
+                <view wx:for="{{currentAnalysis.factsRows}}" wx:key="label" class="fact-row">
+                  <text class="fact-k">{{item.label}}</text>
+                  <text class="fact-v">{{item.value}}</text>
+                </view>
+              </view>
+            </block>
+          </view>
+
+          <!-- 02 可信度分级 -->
+          <view wx:if="{{currentAnalysis.credibility.length > 0}}" class="an-section">
+            <view class="an-head an-toggle" data-sec="cred" bindtap="toggleSection">
+              <text class="an-idx">02</text>
+              <view class="an-head-text">
+                <view class="an-title">可信度分级</view>
+                <view class="an-sub">哪些有佐证、哪些是单方陈述</view>
+              </view>
+              <view class="an-chevron {{openSections.cred ? 'is-open' : ''}}"></view>
+            </view>
+            <block wx:if="{{openSections.cred}}">
+              <view wx:for="{{currentAnalysis.credibility}}" wx:key="index" class="cred-item">
+                <view class="cred-top">
+                  <text class="cred-badge {{item.levelClass}}">{{item.levelLabel}}</text>
+                  <text class="cred-claim">{{item.claim}}</text>
+                </view>
+                <view wx:if="{{item.note}}" class="cred-note">{{item.note}}</view>
+              </view>
+            </block>
+          </view>
+
+          <!-- 03 规则对照 -->
+          <view class="an-section">
+            <view class="an-head an-toggle" data-sec="rules" bindtap="toggleSection">
+              <text class="an-idx">03</text>
+              <view class="an-head-text">
+                <view class="an-title">规则对照</view>
+                <view class="an-sub">对应校规 / 学生手册条款</view>
+              </view>
+              <view class="an-chevron {{openSections.rules ? 'is-open' : ''}}"></view>
+            </view>
+            <block wx:if="{{openSections.rules}}">
+              <view wx:if="{{currentAnalysis.rules.length === 0}}" class="muted">未命中具体条款，可能属于协商范畴</view>
+              <view wx:for="{{currentAnalysis.rules}}" wx:key="index" class="rule-item">
+                <view class="row-between">
+                  <text class="rule-clause">{{item.clause}}</text>
+                  <text wx:if="{{item.matched}}" class="rule-hit">命中</text>
+                </view>
+                <view class="rule-content">{{item.content}}</view>
+                <view wx:if="{{item.reason}}" class="muted">命中理由：{{item.reason}}</view>
+              </view>
+            </block>
+          </view>
+
+          <!-- 04 对方视角 -->
+          <view wx:if="{{currentAnalysis.otherLines.length > 0}}" class="an-section">
+            <view class="an-head an-toggle" data-sec="other" bindtap="toggleSection">
+              <text class="an-idx">04</text>
+              <view class="an-head-text">
+                <view class="an-title">对方视角补全</view>
+                <view class="an-sub">如果对方来解释，最可能怎么说</view>
+              </view>
+              <view class="an-chevron {{openSections.other ? 'is-open' : ''}}"></view>
+            </view>
+            <block wx:if="{{openSections.other}}">
+              <view wx:for="{{currentAnalysis.otherLines}}" wx:key="index" class="bullet-line">{{item}}</view>
+            </block>
+          </view>
+
+          <!-- 05 结论 -->
+          <view class="an-section">
+            <view class="an-head an-toggle" data-sec="conclusion" bindtap="toggleSection">
+              <text class="an-idx">05</text>
+              <view class="an-head-text">
+                <view class="an-title">结论</view>
+                <view class="an-sub">信息够不够下结论</view>
+              </view>
+              <view class="an-chevron {{openSections.conclusion ? 'is-open' : ''}}"></view>
+            </view>
+            <block wx:if="{{openSections.conclusion}}">
+              <view class="conf {{currentAnalysis.sufficient ? 'conf-ok' : 'conf-insufficient'}}">{{currentAnalysis.confidenceLabel}}</view>
+              <view wx:if="{{currentAnalysis.sufficient}}" class="conclusion-text">{{currentAnalysis.conclusion || '分析已完成'}}</view>
+              <block wx:else>
+                <view class="muted">只有单方陈述时不下结论，需要补充：</view>
+                <view wx:for="{{currentAnalysis.needLines}}" wx:key="index" class="bullet-line">{{item}}</view>
+              </block>
+            </block>
+          </view>
+
+          <view class="disclaimer">{{disclaimer}}</view>
+        </block>
+      </view>
+    </block>
+
+    <!-- 评论区 -->
+    <view class="card comments-card">
+      <view class="mini-title">评论（{{comments.length}}）</view>
+
+      <view wx:if="{{comments.length === 0}}" class="muted empty-inline">还没有评论，来说两句</view>
+      <view wx:for="{{comments}}" wx:key="id" class="comment-item">
+        <view class="comment-avatar">匿</view>
+        <view class="comment-main">
+          <view class="row-between">
+            <view class="row">
+              <text class="muted">匿名同学</text>
+              <text wx:if="{{item.showStance}}" class="stance-pill {{item.stanceClass}}">{{item.stanceLabel}}</text>
+            </view>
+            <text class="muted">{{item.timeText}}</text>
+          </view>
+          <view class="comment-content">{{item.content}}</view>
+          <view wx:if="{{item.images.length > 0}}" class="att-grid">
+            <view wx:for="{{item.images}}" wx:for-item="img" wx:key="id" class="att-thumb comment-thumb">
+              <image src="{{img.fullUrl}}" mode="aspectFill" data-src="{{img.fullUrl}}" bindtap="previewSingle" />
+            </view>
+          </view>
+          <view wx:if="{{item.files.length > 0}}" class="file-list">
+            <view wx:for="{{item.files}}" wx:for-item="f" wx:key="id" class="att-file comment-file">
+              <text class="att-file-tag">附件</text>
+              <text class="att-file-name">{{f.name}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 评论输入 -->
+      <view class="comment-form">
+        <view wx:if="{{isDispute}}" class="wrap stance-row">
+          <view
+            wx:for="{{commentStances}}"
+            wx:key="key"
+            class="chip {{commentStance === item.key ? 'chip-on' : ''}}"
+            data-stance="{{item.key}}"
+            bindtap="selectStance"
+          >{{item.label}}</view>
+        </view>
+        <textarea
+          class="textarea comment-input"
+          placeholder="{{isDispute ? '说说你的看法或补充事实（至少 2 个字）' : '写评论（至少 2 个字）'}}"
+          placeholder-class="placeholder"
+          value="{{commentText}}"
+          maxlength="300"
+          bindinput="onCommentInput"
+        />
+        <view wx:if="{{commentAttachments.length > 0}}" class="att-grid">
+          <view wx:for="{{commentAttachments}}" wx:key="id" class="att-item">
+            <view wx:if="{{item.isImage}}" class="att-thumb comment-thumb" data-index="{{index}}" bindtap="previewCommentImage">
+              <image src="{{item.fullUrl}}" mode="aspectFill" />
+            </view>
+            <view wx:else class="att-file">
+              <text class="att-file-tag">附件</text>
+              <text class="att-file-name">{{item.name}}</text>
+            </view>
+            <view class="att-remove" data-index="{{index}}" catchtap="removeCommentAttachment">×</view>
+          </view>
+        </view>
+        <view class="comment-bar">
+          <view class="row">
+            <view class="btn btn-sm btn-ghost" bindtap="addCommentImages">＋ 图片</view>
+            <view class="btn btn-sm btn-ghost ml10" bindtap="addCommentFiles">＋ 附件</view>
+          </view>
+          <view class="btn btn-sm btn-primary comment-submit" bindtap="submitComment">{{commentSubmitting ? '提交中…' : '发表评论'}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 申请查看联系方式 弹层 -->
+  <block wx:if="{{requestModal}}">
+    <view class="mask" bindtap="closeRequestModal"></view>
+    <view class="sheet">
+      <view class="sheet-title">申请查看联系方式</view>
+      <view class="muted">写一句说明，例如「我捡到了你的耳机，想确认一下」。</view>
+      <textarea
+        class="textarea request-textarea"
+        placeholder="申请说明（必填）"
+        placeholder-class="placeholder"
+        value="{{requestNote}}"
+        maxlength="100"
+        bindinput="onRequestNoteInput"
+      />
+      <view class="actions-row">
+        <view class="btn btn-primary btn-block" bindtap="submitContactRequest">{{requestSubmitting ? '提交中…' : '提交申请'}}</view>
+      </view>
+      <view class="btn btn-ghost btn-block cancel-btn" bindtap="closeRequestModal">取消</view>
+    </view>
+  </block>
+</view>

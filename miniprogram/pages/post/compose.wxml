@@ -1,0 +1,121 @@
+<view class="page compose">
+  <view wx:if="{{!hasToken}}" class="login-banner">
+    <text class="login-banner-text">当前未登录：发布前需先登录（帖子仍匿名展示）</text>
+    <view class="login-banner-btn" bindtap="goLogin">去登录</view>
+  </view>
+
+  <!-- 板块选择 -->
+  <view class="section-head">
+    <view class="section-title">选择投稿板块</view>
+    <view class="muted">先选板块，再选具体类型</view>
+  </view>
+
+  <view wx:if="{{loadingBoards}}" class="card empty">加载板块中…</view>
+  <view wx:elif="{{loadError}}" class="card empty">
+    <view>{{loadError}}</view>
+    <view class="btn btn-ghost btn-sm retry-btn" bindtap="retryLoad">重试</view>
+  </view>
+
+  <view wx:else class="board-list">
+    <view
+      wx:for="{{boards}}"
+      wx:key="key"
+      class="board-option {{selectedBoard === item.key ? 'is-on' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="selectBoard"
+    >
+      <view class="board-icon-box {{selectedBoard === item.key ? 'is-on' : ''}}">{{item.shortChar}}</view>
+      <view class="board-main">
+        <view class="board-top">
+          <text class="board-name">{{item.name}}</text>
+          <text wx:if="{{selectedBoard === item.key}}" class="board-check">✓</text>
+        </view>
+        <view class="board-desc">{{item.desc}}</view>
+        <view wx:if="{{item.kinds.length > 0}}" class="kind-list">
+          <view
+            wx:for="{{item.kinds}}"
+            wx:for-item="k"
+            wx:key="key"
+            class="kind-option {{selectedBoard === item.key && selectedKind === k.key ? 'is-on' : ''}}"
+            data-key="{{k.key}}"
+            data-board="{{item.key}}"
+            catchtap="selectKind"
+          >
+            <view class="kind-dot dot-{{k.color}}"></view>
+            <text>{{k.label}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 内容 -->
+  <view class="card content-card">
+    <view class="row-between">
+      <view class="section-title">投稿内容</view>
+      <text class="muted">{{charCount}} / 1200</text>
+    </view>
+    <view wx:if="{{hint}}" class="hint-box">{{hint}}</view>
+    <textarea
+      class="textarea content-input"
+      placeholder="{{placeholder}}"
+      placeholder-class="placeholder"
+      value="{{content}}"
+      maxlength="1200"
+      auto-height
+      bindinput="onContentInput"
+    />
+
+    <view wx:if="{{contactVisible}}">
+      <view class="field-label">联系方式（选填）</view>
+      <input
+        class="input"
+        placeholder="如微信号 / 手机号，他人需申请并经你同意后可见"
+        placeholder-class="placeholder"
+        value="{{contact}}"
+        maxlength="40"
+        bindinput="onContactInput"
+      />
+      <view class="muted tip-text">正文里不要写手机号、学号、宿舍号，否则会被拦截</view>
+    </view>
+    <view wx:else class="muted tip-text">纠纷庭禁止留联系方式，防止演变成人肉搜索</view>
+  </view>
+
+  <!-- 附件 -->
+  <view class="card">
+    <view class="row-between">
+      <view class="section-title">图片与附件（选填）</view>
+      <text class="muted">{{attachments.length}} / 4 个 · 单个不超过 5 MB</text>
+    </view>
+
+    <view wx:if="{{attachments.length > 0}}" class="att-grid">
+      <view wx:for="{{attachments}}" wx:key="id" class="att-item">
+        <view wx:if="{{item.isImage}}" class="att-thumb" data-index="{{index}}" bindtap="previewAttachment">
+          <image src="{{item.fullUrl}}" mode="aspectFill" />
+        </view>
+        <view wx:else class="att-file">
+          <text class="att-file-tag">附件</text>
+          <view class="att-file-info">
+            <view class="att-file-name">{{item.name}}</view>
+            <view class="muted">{{item.sizeText}}</view>
+          </view>
+        </view>
+        <view class="att-remove" data-index="{{index}}" catchtap="removeAttachment">×</view>
+      </view>
+    </view>
+
+    <view class="att-actions">
+      <view class="btn btn-ghost btn-sm" bindtap="addImages">＋ 添加图片</view>
+      <view class="btn btn-ghost btn-sm" bindtap="addFiles">＋ 添加附件</view>
+    </view>
+  </view>
+
+  <view class="submit-bar">
+    <button
+      class="btn btn-primary btn-block submit-btn"
+      disabled="{{submitting}}"
+      loading="{{submitting}}"
+      bindtap="submit"
+    >{{submitting ? '发布中…' : (hasToken ? '发布' : '登录后发布')}}</button>
+  </view>
+</view>

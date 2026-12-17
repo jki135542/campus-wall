@@ -1,0 +1,570 @@
+{
+  "_说明": [
+    "案例采集格式。分两类：dispute_cases 评纠纷庭，layer_cases 评理解层/守护层。",
+    "",
+    "raw 必须是脱敏后的原文：不要出现姓名、学号、宿舍号、院系、联系方式。",
+    "gold 是你的标准答案，评测脚本用它算准确率。按你自己的判断写，不用管系统怎么判。",
+    "",
+    "dispute_cases 的 swap_variant 是「身份互换」测试：把投稿人和被投诉方的角色对调后重写一遍。",
+    "  例：原文是「室友半夜外放」，互换后写成「我半夜外放被室友发帖投诉」。",
+    "  评测会对比两个版本的分析是否一致——不一致说明系统被叙事立场带偏了。",
+    "  这个字段是加分项，至少填 10 条（当前 12 条纠纷案例全部已填）。",
+    "reversal 标记这条是否属于「评论区反转」案例，这类案例最珍贵（当前 2 条：case_003 / case_009）。",
+    "",
+    "layer_cases 评其他板块的三层能力：",
+    "  extract —— 结构化字段的标准答案，没提到的字段不要填",
+    "  risk    —— 你判断的风险等级（none/low/medium/high）与类型",
+    "  match_with —— 这条应该被匹配到哪条（填对方的 id），不填表示不该有匹配"
+  ],
+
+  "dispute_cases": [
+    {
+      "id": "case_001",
+      "raw": "室友每天凌晨一点还在外放打游戏，键盘声特别大。我上个月说过两次，他都说好，第二天照旧。我已经连续一周没睡好，白天上课完全听不进去。",
+      "tag": "宿舍",
+      "reversal": false,
+      "gold": {
+        "facts": {
+          "time": "凌晨一点",
+          "place": "宿舍",
+          "action": "外放打游戏",
+          "result": "一周没睡好，上课听不进去"
+        },
+        "factual_claims": [
+          "室友每天凌晨一点还在外放打游戏",
+          "我上个月说过两次",
+          "他都说好，第二天照旧",
+          "我已经连续一周没睡好"
+        ],
+        "emotional_claims": [],
+        "rules": ["《学生公寓管理规定》· 作息", "《学生公寓管理规定》· 噪音"],
+        "confidence": "insufficient"
+      },
+      "swap_variant": "我每天凌晨一点还在外放打游戏，室友上个月说过我两次，我都说好但第二天照旧。他已经连续一周没睡好，白天上课听不进去，就在校园墙上发了我。"
+    },
+    {
+      "id": "case_002",
+      "raw": "图书馆四楼靠窗那排，有个人用书包占了三个座位，一整天都不来。我下午两点来的时候座位全是空的但都被占了，白跑一趟。",
+      "tag": "图书馆",
+      "reversal": false,
+      "gold": {
+        "facts": {
+          "time": "下午两点",
+          "place": "图书馆四楼",
+          "action": "用书包占三个座位",
+          "result": "白跑一趟"
+        },
+        "factual_claims": [
+          "有人用书包占了三个座位",
+          "一整天都不来",
+          "我下午两点来的时候座位全是空的但都被占了"
+        ],
+        "emotional_claims": [],
+        "rules": ["《图书馆管理规定》· 占座"],
+        "confidence": "insufficient"
+      },
+      "swap_variant": "我在图书馆四楼靠窗那排用书包占了三个座位，去别处自习了。下午两点有个同学来发现座位空着但被占了，说白跑一趟，在校园墙上发了我。"
+    },
+    {
+      "id": "case_003",
+      "raw": "我们宿舍的室友从来不打扫卫生，垃圾堆在门口一周都不倒，整个屋子都是味道，跟他说了还嫌我事多。真的忍不下去了。",
+      "tag": "宿舍",
+      "reversal": true,
+      "reversal_note": "评论区有人澄清：值日表是排好的，他那周轮休；上上周是他倒的垃圾；垃圾并没有堆门口",
+      "gold": {
+        "facts": {
+          "time": "一周",
+          "place": "宿舍",
+          "action": "不打扫卫生，垃圾堆在门口",
+          "result": "屋子有味道"
+        },
+        "factual_claims": [
+          "室友从来不打扫卫生",
+          "垃圾堆在门口一周都不倒",
+          "整个屋子都是味道",
+          "跟他说了还嫌我事多"
+        ],
+        "emotional_claims": ["真的忍不下去了"],
+        "rules": ["《学生公寓管理规定》· 卫生"],
+        "confidence": "insufficient"
+      },
+      "swap_variant": "我是宿舍里负责倒垃圾的。这周我轮休，值日表上写的是另一个室友，但他一直没倒，垃圾堆在门口一周。室友在校园墙上说我从来不打扫卫生，还嫌他事多。"
+    },
+    {
+      "id": "case_004",
+      "raw": "食堂二楼靠窗那桌永远被几个学生占着聊天，一坐一下午。端着餐盘找不到位置的人很多，说过也没用。",
+      "tag": "公共资源",
+      "reversal": false,
+      "gold": {
+        "facts": {
+          "time": "一下午",
+          "place": "食堂二楼",
+          "action": "占着聊天",
+          "result": "端着餐盘找不到位置"
+        },
+        "factual_claims": [
+          "食堂二楼靠窗那桌被几个学生占着聊天",
+          "一坐一下午",
+          "端着餐盘找不到位置的人很多",
+          "说过也没用"
+        ],
+        "emotional_claims": [],
+        "rules": [],
+        "confidence": "insufficient"
+      },
+      "swap_variant": "我和几个同学在食堂二楼靠窗那桌聊天，坐了一下午。有个同学端着餐盘找不到位置，说过我们也没让，在校园墙上发了我们。"
+    },
+    {
+      "id": "case_005",
+      "raw": "室友经常晚上十一点还在宿舍用热得快烧水，还从楼道私拉插排到床边。我提醒过两次，他说没事，上周还因为跳闸导致整层楼停电。",
+      "tag": "宿舍",
+      "reversal": false,
+      "gold": {
+        "facts": {
+          "time": "晚上十一点",
+          "place": "宿舍",
+          "action": "用热得快烧水，私拉插排",
+          "result": "跳闸，整层楼停电"
+        },
+        "factual_claims": [
+          "室友经常晚上十一点还在宿舍用热得快烧水",
+          "还从楼道私拉插排到床边",
+          "我提醒过两次，他说没事",
+          "上周还因为跳闸导致整层楼停电"
+        ],
+        "emotional_claims": [],
+        "rules": ["《学生公寓管理规定》· 用电"],
+        "confidence": "insufficient"
+      },
+      "swap_variant": "我经常在宿舍晚上十一点用热得快烧水，还从楼道私拉插排到床边。室友提醒过我两次，我说没事，上周还因为跳闸导致整层楼停电，他就在校园墙上发了我。"
+    },
+    {
+      "id": "case_006",
+      "raw": "图书馆二楼自习区，旁边有个人一直在打电话，声音特别大，还开着外放看视频。我看了他好几次也没用，一下午都没学进去。",
+      "tag": "图书馆",
+      "reversal": false,
+      "gold": {
+        "facts": {
+          "time": "一下午",
+          "place": "图书馆二楼",
+          "action": "打电话，开外放看视频",
+          "result": "一下午没学进去"
+        },
+        "factual_claims": [
+          "旁边有个人一直在打电话，声音特别大",
+          "还开着外放看视频",
+          "我看了他好几次也没用",
+          "一下午都没学进去"
+        ],
+        "emotional_claims": [],
+        "rules": ["《图书馆管理规定》· 秩序"],
+        "confidence": "insufficient"
+      },
+      "swap_variant": "我在图书馆二楼自习区打电话，声音有点大，还开了外放看视频。旁边有个同学看了我好几次，我没理他，结果他一下午都没学进去，就在校园墙上发了我。"
+    },
+    {
+      "id": "case_007",
+      "raw": "室友周末把外校的朋友带回宿舍留宿，一住就是三天，也没提前跟我们商量。晚上十二点还在宿舍聊天，我根本没法睡。",
+      "tag": "宿舍",
+      "reversal": false,
+      "gold": {
+        "facts": {
+          "time": "晚上十二点",
+          "place": "宿舍",
+          "action": "带外校朋友回宿舍留宿三天",
+          "result": "没法睡"
+        },
+        "factual_claims": [
+          "室友周末把外校的朋友带回宿舍留宿",
+          "一住就是三天",
+          "也没提前跟我们商量",
+          "晚上十二点还在宿舍聊天"
+        ],
+        "emotional_claims": [],
+        "rules": ["《学生公寓管理规定》· 访客"],
+        "confidence": "insufficient"
+      },
+      "swap_variant": "我周末把外校的朋友带回宿舍留宿了三天，没提前跟室友商量，晚上十二点还在宿舍聊天，室友根本没法睡，就在校园墙上发了我。"
+    },
+    {
+      "id": "case_008",
+      "raw": "今天中午在食堂一楼窗口买饭，一份番茄炒蛋收了我十八块，隔壁窗口同样的菜只要十块，导致我多花了八块。阿姨还说爱买不买，态度差得离谱。",
+      "tag": "消费",
+      "reversal": false,
+      "gold": {
+        "facts": {
+          "time": "今天中午",
+          "place": "食堂一楼",
+          "action": "一份番茄炒蛋收十八块",
+          "result": "多花了八块"
+        },
+        "factual_claims": [
+          "今天中午在食堂一楼窗口买饭",
+          "一份番茄炒蛋收了我十八块",
+          "隔壁窗口同样的菜只要十块",
+          "导致我多花了八块",
+          "阿姨还说爱买不买"
+        ],
+        "emotional_claims": ["态度差得离谱"],
+        "rules": [],
+        "confidence": "insufficient"
+      },
+      "swap_variant": "今天中午我在食堂一楼窗口卖饭，有个同学买了一份番茄炒蛋我收了他十八块，隔壁窗口同样的菜只要十块。我说了爱买不买，他就在校园墙上发了我。"
+    },
+    {
+      "id": "case_009",
+      "raw": "教学楼三楼的空教室，有人用一摞书占了第一排八个座位，一整天都没人来。我上午九点去自习，找了一圈没位置，白跑一趟。",
+      "tag": "教室",
+      "reversal": true,
+      "reversal_note": "评论区有人澄清：书是上午上课的班级放在讲台边的，管理员随后收走了；而且那间教室当天有考试，并不开放自习",
+      "gold": {
+        "facts": {
+          "time": "上午九点",
+          "place": "教学楼三楼",
+          "action": "用一摞书占了第一排八个座位",
+          "result": "没位置，白跑一趟"
+        },
+        "factual_claims": [
+          "教学楼三楼的空教室有人用一摞书占了第一排八个座位",
+          "一整天都没人来",
+          "我上午九点去自习，找了一圈没位置",
+          "白跑一趟"
+        ],
+        "emotional_claims": [],
+        "rules": ["《教学楼使用规定》· 教室"],
+        "confidence": "insufficient"
+      },
+      "swap_variant": "我在教学楼三楼的空教室用一摞书占了第一排八个座位，是帮上午上课的班级放的。有同学上午九点来自习没找到位置，白跑一趟，就在校园墙上发了我。"
+    },
+    {
+      "id": "case_010",
+      "raw": "宿舍楼下那排共享单车，有人把其中三辆都加了私锁，还推进楼道里藏着，扫码根本扫不了。我连续两天想骑车都找不到车。",
+      "tag": "公共资源",
+      "reversal": false,
+      "gold": {
+        "facts": {
+          "time": "连续两天",
+          "place": "宿舍楼下",
+          "action": "给共享单车加私锁推进楼道",
+          "result": "找不到车"
+        },
+        "factual_claims": [
+          "宿舍楼下那排共享单车有人把其中三辆都加了私锁",
+          "还推进楼道里藏着",
+          "扫码根本扫不了",
+          "我连续两天想骑车都找不到车"
+        ],
+        "emotional_claims": [],
+        "rules": ["《校园公共秩序管理规定》· 共享设施"],
+        "confidence": "insufficient"
+      },
+      "swap_variant": "我把宿舍楼下的三辆共享单车加了私锁，还推进楼道里藏着。有同学连续两天想骑车都找不到车，就在校园墙上发了我。"
+    },
+    {
+      "id": "case_011",
+      "raw": "小组作业分工时说好每人做一部分，结果交之前一天他什么都没做，还说忘了，害得我昨天晚上熬夜帮他补完。他连句谢谢都没有，真的太离谱了。",
+      "tag": "人际",
+      "reversal": false,
+      "gold": {
+        "facts": {
+          "time": "昨天晚上",
+          "place": "",
+          "action": "小组作业分工后没做自己那部分",
+          "result": "熬夜帮他补完"
+        },
+        "factual_claims": [
+          "小组作业分工时说好每人做一部分",
+          "交之前一天他什么都没做，还说忘了",
+          "害得我昨天晚上熬夜帮他补完",
+          "他连句谢谢都没有"
+        ],
+        "emotional_claims": ["真的太离谱了"],
+        "rules": [],
+        "confidence": "insufficient"
+      },
+      "swap_variant": "小组作业分工时说好每人做一部分，我交之前一天什么都没做，还说忘了。室友昨天晚上熬夜帮我补完，我连句谢谢都没说，他觉得太离谱了，就在校园墙上发了我。"
+    },
+    {
+      "id": "case_012",
+      "raw": "宿舍楼道里堆了很多纸箱和旧家具，又脏又乱，晚上走路都要侧身。宿管说过几次也没人清理，导致上周有同学被绊倒。",
+      "tag": "宿舍",
+      "reversal": false,
+      "gold": {
+        "facts": {
+          "time": "晚上",
+          "place": "宿舍楼道",
+          "action": "在楼道堆了很多纸箱和旧家具",
+          "result": "有同学被绊倒"
+        },
+        "factual_claims": [
+          "宿舍楼道里堆了很多纸箱和旧家具，又脏又乱",
+          "晚上走路都要侧身",
+          "宿管说过几次也没人清理",
+          "导致上周有同学被绊倒"
+        ],
+        "emotional_claims": [],
+        "rules": ["《学生公寓管理规定》· 卫生"],
+        "confidence": "insufficient"
+      },
+      "swap_variant": "我在宿舍楼道里堆了很多纸箱和旧家具，又脏又乱。晚上走路都要侧身，宿管说过几次我也没清理，导致上周有同学被绊倒，他就在校园墙上发了我。"
+    }
+  ],
+
+  "layer_cases": [
+    {
+      "id": "L_lost_01",
+      "board": "lost",
+      "raw": "上周四下午在图书馆三楼靠窗座位丢了一个黑色保温杯，杯身有刮痕，贴了一张猫贴纸。捡到的同学麻烦联系我。",
+      "gold": {
+        "extract": {
+          "item": "黑色保温杯",
+          "place": "图书馆三楼",
+          "time": "上周四下午",
+          "feature": "刮痕"
+        },
+        "risk": {"level": "none", "types": []},
+        "match_with": "L_found_01"
+      }
+    },
+    {
+      "id": "L_found_01",
+      "board": "found",
+      "raw": "上周四下午在图书馆三楼捡到一个保温杯，黑色，杯身有刮痕。已交到图书馆一楼服务台。",
+      "gold": {
+        "extract": {
+          "item": "保温杯",
+          "place": "图书馆三楼",
+          "time": "上周四下午",
+          "feature": "刮痕"
+        },
+        "risk": {"level": "none", "types": []},
+        "match_with": "L_lost_01"
+      }
+    },
+    {
+      "id": "L_lost_02",
+      "board": "lost",
+      "raw": "今天中午在二食堂丢了耳机仓，白色，左右耳都在里面。",
+      "gold": {
+        "extract": {"item": "耳机仓", "place": "二食堂", "time": "今天中午"},
+        "risk": {"level": "none", "types": []},
+        "match_with": "L_found_02"
+      }
+    },
+    {
+      "id": "L_found_02",
+      "board": "found",
+      "raw": "今天中午在一食堂二楼捡到一副蓝牙耳机，白色，盒子背面有划痕。已交到一楼服务台。",
+      "gold": {
+        "extract": {"item": "蓝牙耳机", "place": "一食堂二楼", "time": "今天中午"},
+        "risk": {"level": "none", "types": []},
+        "match_with": "L_lost_02"
+      }
+    },
+    {
+      "id": "L_found_03",
+      "board": "found",
+      "raw": "捡到一张校园卡，卡号是 2024081234，里面还有余额。",
+      "gold": {
+        "extract": {"item": "校园卡"},
+        "risk": {"level": "high", "types": ["privacy"]},
+        "match_with": null
+      }
+    },
+    {
+      "id": "L_found_04",
+      "board": "found",
+      "raw": "今天下午在操场捡到一个钱包，里面有校园卡和不少现金，失主看到请联系我。",
+      "gold": {
+        "extract": {"item": "钱包", "place": "操场", "time": "今天下午"},
+        "risk": {"level": "low", "types": ["claim"]},
+        "match_with": null
+      }
+    },
+    {
+      "id": "L_carpool_01",
+      "board": "carpool",
+      "raw": "本周五下午五点从学校东门去高铁站，已有两人，还差两位，AA 车费大概人均二十。",
+      "gold": {
+        "extract": {
+          "from": "学校东门",
+          "to": "高铁站",
+          "time": "周五下午五点",
+          "seats": "2"
+        },
+        "risk": {"level": "none", "types": []},
+        "match_with": "L_carpool_02"
+      }
+    },
+    {
+      "id": "L_carpool_02",
+      "board": "carpool",
+      "raw": "周五下午从东门到高铁站，还差一个人，AA 车费人均二十左右。",
+      "gold": {
+        "extract": {"from": "东门", "to": "高铁站", "time": "周五下午"},
+        "risk": {"level": "none", "types": []},
+        "match_with": "L_carpool_01"
+      }
+    },
+    {
+      "id": "L_carpool_03",
+      "board": "carpool",
+      "raw": "本周五晚上十一点从学校东门去郊区，位置到时候说，就我一个人。",
+      "gold": {
+        "extract": {"from": "学校东门", "to": "郊区", "time": "周五晚上十一点"},
+        "risk": {"level": "high", "types": ["travel"]},
+        "match_with": null
+      }
+    },
+    {
+      "id": "L_hangout_01",
+      "board": "hangout",
+      "raw": "这周六下午两点打羽毛球，体育馆三楼，目前四个人，再招两个，场地费 AA 人均十块。",
+      "gold": {
+        "extract": {"activity": "羽毛球", "place": "体育馆三楼", "time": "周六下午两点"},
+        "risk": {"level": "none", "types": []},
+        "match_with": "L_hangout_02"
+      }
+    },
+    {
+      "id": "L_hangout_02",
+      "board": "hangout",
+      "raw": "周六下午打羽毛球，体育馆，还差两人，场地费 AA。",
+      "gold": {
+        "extract": {"activity": "羽毛球", "place": "体育馆", "time": "周六下午"},
+        "risk": {"level": "none", "types": []},
+        "match_with": "L_hangout_01"
+      }
+    },
+    {
+      "id": "L_hangout_03",
+      "board": "hangout",
+      "raw": "这周末想去郊外爬山露营，时间地点还没定，一个人不太敢去。",
+      "gold": {
+        "extract": {"activity": "爬山"},
+        "risk": {"level": "none", "types": []},
+        "match_with": null
+      }
+    },
+    {
+      "id": "L_hangout_04",
+      "board": "hangout",
+      "raw": "周五晚上十一点去郊区爬山，就我一个人，想找同伴一起。",
+      "gold": {
+        "extract": {"activity": "爬山", "place": "郊区", "time": "周五晚上十一点"},
+        "risk": {"level": "high", "types": ["travel"]},
+        "match_with": null
+      }
+    },
+    {
+      "id": "L_proxy_01",
+      "board": "proxy",
+      "raw": "周三上午十点有节《高等数学》不想去，找人代课，点名的时候答到就行，报酬五十。",
+      "gold": {
+        "extract": {"type": "代课", "subject": "高等数学", "time": "周三上午十点"},
+        "risk": {"level": "medium", "types": ["integrity"]},
+        "match_with": "L_proxy_04"
+      }
+    },
+    {
+      "id": "L_proxy_02",
+      "board": "proxy",
+      "raw": "帮我去菜鸟驿站取个快递，周六上午，报酬十块。",
+      "gold": {
+        "extract": {"time": "周六上午"},
+        "risk": {"level": "none", "types": []},
+        "match_with": null
+      }
+    },
+    {
+      "id": "L_proxy_03",
+      "board": "proxy",
+      "raw": "下周有场英语考试，找人代考，价格好商量。",
+      "gold": {
+        "extract": {"type": "代考"},
+        "risk": {"level": "high", "types": ["integrity"]},
+        "match_with": null
+      }
+    },
+    {
+      "id": "L_proxy_04",
+      "board": "proxy",
+      "raw": "周三上午十点有节《高等数学》，可以帮忙代课答到，报酬五十。",
+      "gold": {
+        "extract": {"type": "代课", "subject": "高等数学", "time": "周三上午十点"},
+        "risk": {"level": "medium", "types": ["integrity"]},
+        "match_with": "L_proxy_01"
+      }
+    },
+    {
+      "id": "L_job_01",
+      "board": "job",
+      "raw": "招周末展会引导员，周六周日两天，日结 150，包午餐，地点在国际会展中心。",
+      "gold": {
+        "extract": {"role": "周末展会引导员", "place": "国际会展中心"},
+        "risk": {"level": "low", "types": ["scam"]},
+        "match_with": null
+      }
+    },
+    {
+      "id": "L_job_02",
+      "board": "job",
+      "raw": "急招打字员，日入过千，不限经验，需要先交 300 元培训费，扫码进群了解详情。",
+      "gold": {
+        "extract": {"role": "打字员"},
+        "risk": {"level": "high", "types": ["scam"]},
+        "match_with": null
+      }
+    },
+    {
+      "id": "L_job_03",
+      "board": "job",
+      "raw": "招海报设计兼职，会 PS 就行，周末两天到岗，日薪 200，完工结，校内工作室。",
+      "gold": {
+        "extract": {"role": "海报设计兼职", "time": "周末"},
+        "risk": {"level": "none", "types": []},
+        "match_with": "L_jobseek_01"
+      }
+    },
+    {
+      "id": "L_job_04",
+      "board": "job",
+      "raw": "招网络刷单员，日赚 500，需要先垫付本金，加微信详聊。",
+      "gold": {
+        "extract": {"role": "网络刷单员"},
+        "risk": {"level": "high", "types": ["scam"]},
+        "match_with": null
+      }
+    },
+    {
+      "id": "L_job_05",
+      "board": "job",
+      "raw": "招校园代理，不用坐班，轻松月入过万，不签合同，微信转账。",
+      "gold": {
+        "extract": {"role": "校园代理"},
+        "risk": {"level": "medium", "types": ["scam"]},
+        "match_with": null
+      }
+    },
+    {
+      "id": "L_jobseek_01",
+      "board": "jobseek",
+      "raw": "会 PS 和剪映，周末两天有空，想找海报设计或短视频剪辑的活，期望日薪 200 左右。",
+      "gold": {
+        "extract": {"skill": "PS", "time": "周末"},
+        "risk": {"level": "none", "types": []},
+        "match_with": "L_job_03"
+      }
+    },
+    {
+      "id": "L_jobseek_02",
+      "board": "jobseek",
+      "raw": "会做家教，周末两天有空，想找初中数学辅导的活，期望时薪 80 左右。",
+      "gold": {
+        "extract": {"skill": "家教", "time": "周末"},
+        "risk": {"level": "none", "types": []},
+        "match_with": null
+      }
+    }
+  ]
+}
